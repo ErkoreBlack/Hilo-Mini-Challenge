@@ -43,7 +43,6 @@ from .const import (
     CONF_RECOVERY_MINUTES,
     CONF_REDUCTION_OFFSET,
     CONF_SWITCHES,
-    CONF_SWITCHES_REAL,
     DEFAULTS,
     DOMAIN,
     EVENT_PHASE_CHANGED,
@@ -53,7 +52,6 @@ from .const import (
     PHASE_REDUCTION,
     PHASE_SCHEDULED,
     REAL_ACTIVE_STATES,
-    REAL_REDUCTION_STATES,
     REAL_UNKNOWN_STATES,
     SIGNAL_UPDATE,
     STORAGE_VERSION,
@@ -210,7 +208,6 @@ class MiniChallengeManager:
                 await self._async_abort(REASON_DISABLED)
             await self._async_set_phase(PHASE_OFF)
             self.next_window = None
-            await self._async_reconcile_switches()
             await self._async_save()
             return
 
@@ -246,7 +243,6 @@ class MiniChallengeManager:
         self._refresh_next(now)
         if self.active_window is None and self.next_window is not None:
             await self._async_set_phase(PHASE_SCHEDULED)
-        await self._async_reconcile_switches()
         await self._async_save()
 
     def _windows(self, now: datetime) -> list[Window]:
@@ -326,8 +322,9 @@ class MiniChallengeManager:
         elif desired == PHASE_REDUCTION:
             self._save_setpoints()
             await self._async_set_all(-self.config[CONF_REDUCTION_OFFSET])
+            await self._async_switches_off()
         elif desired in (PHASE_RECOVERY, PHASE_OFF):
-            if self.saved_setpoints or self.phase in ACTIVE_PHASES:
+            if self.saved_setpoints or self.switched_off or self.phase in ACTIVE_PHASES:
                 await self._async_restore()
                 self.completed_count += 1
                 self.last_completed = window.reduction_end.isoformat()
@@ -402,39 +399,18 @@ class MiniChallengeManager:
             await self._async_set(entity_id, value)
         self.saved_setpoints = {}
         self.applied_setpoints = {}
-
-    def _real_state(self) -> str | None:
-        state = self.hass.states.get(self.config[CONF_CHALLENGE_ENTITY])
-        return state.state if state else None
-
-    async def _async_reconcile_switches(self) -> None:
-        """Put on/off loads where they belong, for mini AND real challenges.
-
-        Off during a mini reduction, and (option) during a real reduction.
-        They are never turned back on while a real challenge is running,
-        unless we are the ones managing them for that real challenge.
-        """
-        real = self._real_state()
-        manage_real = self.config[CONF_SWITCHES_REAL]
-        want_off = self.phase == PHASE_REDUCTION or (
-            manage_real and real in REAL_REDUCTION_STATES
-        )
-        if want_off:
-            for entity_id in self.config[CONF_SWITCHES]:
-                state = self.hass.states.get(entity_id)
-                if state is None or state.state != STATE_ON or entity_id in self.switched_off:
-                    continue
-                if await self._async_call("homeassistant", SERVICE_TURN_OFF, entity_id):
-                    self.switched_off.append(entity_id)
-            return
-        if not self.switched_off:
-            return
-        if real in REAL_ACTIVE_STATES and not manage_real:
-            # Someone else (Hilo / your automations) handles the real challenge
-            return
-        for entity_id in list(self.switched_off):
+        for entity_id in self.switched_off:
             await self._async_call("homeassistant", SERVICE_TURN_ON, entity_id)
         self.switched_off = []
+
+    async def _async_switches_off(self) -> None:
+        """Turn off the on/off loads that are currently on."""
+        for entity_id in self.config[CONF_SWITCHES]:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state != STATE_ON or entity_id in self.switched_off:
+                continue
+            if await self._async_call("homeassistant", SERVICE_TURN_OFF, entity_id):
+                self.switched_off.append(entity_id)
 
     async def _async_call(self, domain: str, service: str, entity_id: str) -> bool:
         try:

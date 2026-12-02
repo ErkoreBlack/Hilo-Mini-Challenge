@@ -35,15 +35,8 @@ your setpoints are restored, and Hilo takes over.
 
 Pick any `switch`, `input_boolean`, `light` or `fan` under **On/off devices**. They stay on during
 pre-heat (so the tank is full of hot water), are turned off when the reduction starts, and are turned
-back on when it ends. A device that was already off is left alone and is **not** turned on afterwards.
-
-**Real Hilo challenges:** with **Also off during real Hilo challenges** checked (default), the same
-devices are also turned off for the reduction of every real Hilo challenge and back on when it ends
-(they stay on during the real pre-heat so the water is hot). If a real challenge interrupts a mini
-challenge, the tank stays off. It's never turned back on in the middle of a real reduction.
-Uncheck the option if Hilo or your own automations already handle the tank: the extension then leaves
-it alone during real challenges and only turns back on what it turned off, once the real challenge is over.
-This works even when the mini challenges switch is off. Thermostats are optional if you only want to
+back on when it ends, or right away if the mini challenge is aborted. A device that was already
+off is left alone and is **not** turned on afterwards. Thermostats are optional if you only want to
 control on/off devices.
 
 A thermostat that is `off` or unavailable when the mini challenge starts is left alone.
@@ -102,4 +95,4 @@ only on cold days.
   saved value at recovery (same behaviour as real Hilo challenges).
 - If you enabled the Hilo option that locks thermostats during challenges, it only applies to
   real challenges, so it doesn't affect mini challenges.
-- Tests: `pip install pytest-homeassistant-custom-component && pytest` (22 tests).
+- Tests: `pip install pytest-homeassistant-custom-component && pytest` (18 tests).

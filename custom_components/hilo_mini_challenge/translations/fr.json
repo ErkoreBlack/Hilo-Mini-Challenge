@@ -8,7 +8,6 @@
           "challenge_entity": "Capteur Défi Hilo",
           "climate_entities": "Thermostats",
           "switch_entities": "Appareils on/off",
-          "switches_real_challenge": "Aussi éteints pendant les vrais défis Hilo",
           "season_enabled": "Limiter à une saison",
           "season_start": "Début de la saison",
           "season_end": "Fin de la saison",
@@ -36,8 +35,7 @@
           "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
           "season_enabled": "Désactivé = mini défis toute l'année.",
           "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
-          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars).",
-          "switches_real_challenge": "Éteint aussi les appareils on/off pendant la réduction des vrais défis Hilo, puis les rallume à la fin. Si décoché, ils ne sont jamais rallumés pendant un vrai défi."
+          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
         }
       }
     },
@@ -56,7 +54,6 @@
           "challenge_entity": "Capteur Défi Hilo",
           "climate_entities": "Thermostats",
           "switch_entities": "Appareils on/off",
-          "switches_real_challenge": "Aussi éteints pendant les vrais défis Hilo",
           "season_enabled": "Limiter à une saison",
           "season_start": "Début de la saison",
           "season_end": "Fin de la saison",
@@ -84,8 +81,7 @@
           "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
           "season_enabled": "Désactivé = mini défis toute l'année.",
           "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
-          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars).",
-          "switches_real_challenge": "Éteint aussi les appareils on/off pendant la réduction des vrais défis Hilo, puis les rallume à la fin. Si décoché, ils ne sont jamais rallumés pendant un vrai défi."
+          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
         }
       }
     },
