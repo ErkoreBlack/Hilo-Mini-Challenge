@@ -28,6 +28,7 @@ from .const import (
     CONF_SEASON_END,
     CONF_SEASON_START,
     CONF_SWITCHES,
+    CONF_SWITCHES_REAL,
     CONF_WEEKDAYS,
     DEFAULTS,
     DOMAIN,
@@ -59,6 +60,7 @@ def build_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Optional(CONF_SWITCHES, default=v[CONF_SWITCHES]): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=SWITCH_DOMAINS, multiple=True)
             ),
+            vol.Required(CONF_SWITCHES_REAL, default=v[CONF_SWITCHES_REAL]): selector.BooleanSelector(),
             vol.Required(CONF_SEASON_ENABLED, default=v[CONF_SEASON_ENABLED]): selector.BooleanSelector(),
             vol.Required(CONF_SEASON_START, default=v[CONF_SEASON_START]): selector.DateSelector(),
             vol.Required(CONF_SEASON_END, default=v[CONF_SEASON_END]): selector.DateSelector(),

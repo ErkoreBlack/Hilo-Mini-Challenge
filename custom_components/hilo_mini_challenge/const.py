@@ -20,6 +20,7 @@ CONF_PREHEAT_OFFSET = "preheat_offset"
 CONF_REDUCTION_OFFSET = "reduction_offset"
 CONF_MIN_TEMPERATURE = "min_temperature"
 CONF_SWITCHES = "switch_entities"
+CONF_SWITCHES_REAL = "switches_real_challenge"
 CONF_SEASON_ENABLED = "season_enabled"
 CONF_SEASON_START = "season_start"
 CONF_SEASON_END = "season_end"
@@ -44,6 +45,8 @@ DEFAULTS: dict = {
     CONF_MIN_TEMPERATURE: 15.0,
     # On/off loads (hot water tank, etc.) turned off during the reduction
     CONF_SWITCHES: [],
+    # Also turn those loads off during the reduction of REAL Hilo challenges
+    CONF_SWITCHES_REAL: True,
     # Season: only month and day are used, it repeats every year
     CONF_SEASON_ENABLED: True,
     CONF_SEASON_START: "2026-12-01",
@@ -63,6 +66,8 @@ ACTIVE_PHASES = (PHASE_PRE_HEAT, PHASE_REDUCTION)
 
 # States of the real Hilo challenge sensor that mean "a real challenge is running"
 REAL_ACTIVE_STATES = {"pre_cold", "appreciation", "pre_heat", "reduction", "on", "recovery"}
+# Real challenge phases during which on/off loads must stay off
+REAL_REDUCTION_STATES = {"reduction", "on"}
 # States that tell us nothing reliable -> never start a mini challenge
 REAL_UNKNOWN_STATES = {"unknown", "unavailable", None}
 

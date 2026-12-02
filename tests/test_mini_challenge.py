@@ -30,7 +30,7 @@ CONFIG = {
     "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "preheat_minutes": 60, "recovery_minutes": 30,
     "preheat_offset": 1.0, "reduction_offset": 3.0, "min_temperature": 15.0,
-    "switch_entities": [],
+    "switch_entities": [], "switches_real_challenge": True,
     "season_enabled": True, "season_start": "2026-12-01", "season_end": "2027-03-31",
 }
 
@@ -274,12 +274,62 @@ async def test_hot_water_tank_off_during_reduction_only(hass, freezer) -> None:
     assert _status(hass).attributes["completed_count"] == 1
 
 
-async def test_hot_water_tank_back_on_when_real_challenge(hass, freezer) -> None:
-    await _setup_loads(hass, freezer, local(6, 30))
-    assert hass.states.get("switch.chauffe_eau").state == "off"
-    hass.states.async_set("sensor.defi_hilo", "pre_heat", {"next_events": []})
+async def _real(hass, state):
+    hass.states.async_set("sensor.defi_hilo", state, {"next_events": []})
     await hass.async_block_till_done()
-    assert hass.states.get("switch.chauffe_eau").state == "on"
+
+
+def _tank(hass):
+    return hass.states.get("switch.chauffe_eau").state
+
+
+async def test_tank_stays_off_when_real_challenge_takes_over(hass, freezer) -> None:
+    await _setup_loads(hass, freezer, local(6, 30))
+    assert _tank(hass) == "off"  # mini reduction
+    await _real(hass, "reduction")  # real challenge interrupts
+    assert _status(hass).attributes["last_skip"]["reason"] == "real_challenge_active"
+    assert _tank(hass) == "off"  # still off for the real challenge
+    await _real(hass, "recovery")
+    assert _tank(hass) == "on"
+    assert hass.states.get("switch.prise_deja_off").state == "off"
+
+
+async def test_real_challenge_alone_controls_tank(hass, freezer) -> None:
+    # No mini challenge running (12:00), real challenge goes through its phases
+    await _setup_loads(hass, freezer, local(12, 0))
+    await _real(hass, "pre_heat")
+    assert _tank(hass) == "on"  # heats water during pre-heat
+    await _real(hass, "reduction")
+    assert _tank(hass) == "off"
+    await _real(hass, "recovery")
+    assert _tank(hass) == "on"
+
+
+async def test_real_challenge_tank_even_when_mini_disabled(hass, freezer) -> None:
+    await _setup_loads(hass, freezer, local(12, 0))
+    await hass.services.async_call("switch", "turn_off", {"entity_id": "switch.mini_defis_hilo_mini_challenges"}, blocking=True)
+    await _real(hass, "reduction")
+    assert _tank(hass) == "off"
+    await _real(hass, "off")
+    assert _tank(hass) == "on"
+
+
+async def test_option_off_never_turns_on_during_real(hass, freezer) -> None:
+    await _setup_loads(hass, freezer, local(6, 30), switches_real_challenge=False)
+    assert _tank(hass) == "off"
+    await _real(hass, "pre_heat")
+    assert _tank(hass) == "off"  # left off, not turned back on mid real challenge
+    await _real(hass, "reduction")
+    assert _tank(hass) == "off"
+    await _real(hass, "off")
+    assert _tank(hass) == "on"
+
+
+async def test_option_off_ignores_real_challenge(hass, freezer) -> None:
+    _, calls = await _setup_loads(hass, freezer, local(12, 0), switches_real_challenge=False)
+    await _real(hass, "reduction")
+    assert _tank(hass) == "on"
+    assert calls == []
 
 
 async def test_out_of_season(hass, freezer) -> None:

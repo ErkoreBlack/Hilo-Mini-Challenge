@@ -8,6 +8,7 @@
           "challenge_entity": "Hilo challenge sensor",
           "climate_entities": "Thermostats",
           "switch_entities": "On/off devices",
+          "switches_real_challenge": "Also off during real Hilo challenges",
           "season_enabled": "Limit to a season",
           "season_start": "Season start",
           "season_end": "Season end",
@@ -35,7 +36,8 @@
           "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
           "season_enabled": "Off = mini challenges all year.",
           "season_start": "Only the month and day are used; it repeats every year.",
-          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
+          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31).",
+          "switches_real_challenge": "Turns the on/off devices off for the reduction of real Hilo challenges too, and back on when it ends. If unchecked, they are never turned back on while a real challenge is running."
         }
       }
     },
@@ -54,6 +56,7 @@
           "challenge_entity": "Hilo challenge sensor",
           "climate_entities": "Thermostats",
           "switch_entities": "On/off devices",
+          "switches_real_challenge": "Also off during real Hilo challenges",
           "season_enabled": "Limit to a season",
           "season_start": "Season start",
           "season_end": "Season end",
@@ -81,7 +84,8 @@
           "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
           "season_enabled": "Off = mini challenges all year.",
           "season_start": "Only the month and day are used; it repeats every year.",
-          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
+          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31).",
+          "switches_real_challenge": "Turns the on/off devices off for the reduction of real Hilo challenges too, and back on when it ends. If unchecked, they are never turned back on while a real challenge is running."
         }
       }
     },
