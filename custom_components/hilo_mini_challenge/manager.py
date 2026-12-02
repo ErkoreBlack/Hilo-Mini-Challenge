@@ -39,6 +39,10 @@ from .const import (
     CONF_CHALLENGE_ENTITY,
     CONF_CLIMATES,
     CONF_MIN_TEMPERATURE,
+    CONF_PM_MIN_TEMPERATURE,
+    CONF_PM_PREHEAT_OFFSET,
+    CONF_PM_REDUCTION_OFFSET,
+    CONF_PM_SEPARATE,
     CONF_PREHEAT_OFFSET,
     CONF_RECOVERY_MINUTES,
     CONF_REDUCTION_OFFSET,
@@ -324,10 +328,12 @@ class MiniChallengeManager:
             return
         if desired == PHASE_PRE_HEAT:
             self._save_setpoints()
-            await self._async_set_all(self.config[CONF_PREHEAT_OFFSET])
+            preheat, _, floor = self._temperatures(window)
+            await self._async_set_all(preheat, floor)
         elif desired == PHASE_REDUCTION:
             self._save_setpoints()
-            await self._async_set_all(-self.config[CONF_REDUCTION_OFFSET])
+            _, reduction, floor = self._temperatures(window)
+            await self._async_set_all(-reduction, floor)
             await self._async_switches_off()
         elif desired in (PHASE_RECOVERY, PHASE_OFF):
             if self.saved_setpoints or self.switched_off or self.phase in ACTIVE_PHASES:
@@ -382,7 +388,22 @@ class MiniChallengeManager:
             )
         _LOGGER.debug("Saved setpoints: %s", self.saved_setpoints)
 
-    def _target(self, entity_id: str, base: float, offset: float) -> float:
+    def _temperatures(self, window: Window) -> tuple[float, float, float]:
+        """(pre-heat offset, reduction offset, floor) for this window."""
+        cfg = self.config
+        if window.period == "pm" and cfg[CONF_PM_SEPARATE]:
+            return (
+                float(cfg[CONF_PM_PREHEAT_OFFSET]),
+                float(cfg[CONF_PM_REDUCTION_OFFSET]),
+                float(cfg[CONF_PM_MIN_TEMPERATURE]),
+            )
+        return (
+            float(cfg[CONF_PREHEAT_OFFSET]),
+            float(cfg[CONF_REDUCTION_OFFSET]),
+            float(cfg[CONF_MIN_TEMPERATURE]),
+        )
+
+    def _target(self, entity_id: str, base: float, offset: float, floor: float) -> float:
         state = self.hass.states.get(entity_id)
         attrs = state.attributes if state else {}
         step = float(attrs.get(ATTR_TARGET_TEMP_STEP) or 0.5)
@@ -390,16 +411,16 @@ class MiniChallengeManager:
         hi = float(attrs.get(ATTR_MAX_TEMP, 30))
         value = base + offset
         if offset < 0:
-            floor = max(float(self.config[CONF_MIN_TEMPERATURE]), lo)
+            floor = max(floor, lo)
             # never raise a room that was already below the floor
             value = min(base, max(value, floor))
         value = min(max(value, lo), hi)
         return round(round(value / step) * step, 2)
 
-    async def _async_set_all(self, offset: float) -> None:
+    async def _async_set_all(self, offset: float, floor: float) -> None:
         self.applied_setpoints = {}
         for entity_id, base in self.saved_setpoints.items():
-            target = self._target(entity_id, base, offset)
+            target = self._target(entity_id, base, offset, floor)
             if await self._async_set(entity_id, target):
                 self.applied_setpoints[entity_id] = target
 

@@ -29,13 +29,25 @@
           "climate_entities": "Thermostats à ajuster (facultatif si vous choisissez des appareils on/off). La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
           "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
           "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
-          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
-          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
-          "min_temperature": "Plancher pour tous les thermostats pendant la réduction.",
+          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
+          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
           "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
           "season_enabled": "Désactivé = mini défis toute l'année.",
           "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
           "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
+        },
+        "sections": {
+          "pm_temperatures": {
+            "name": "Températures du soir (facultatif)",
+            "description": "Utiliser des températures différentes pour la période du soir. Décoché = le soir utilise les mêmes valeurs que le matin.",
+            "data": {
+              "pm_separate_temperatures": "Températures différentes le soir",
+              "pm_preheat_offset": "Préchauffe du soir (+°C)",
+              "pm_reduction_offset": "Réduction du soir (−°C)",
+              "pm_min_temperature": "Soir : ne jamais descendre sous"
+            }
+          }
         }
       }
     },
@@ -75,13 +87,25 @@
           "climate_entities": "Thermostats à ajuster (facultatif si vous choisissez des appareils on/off). La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
           "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
           "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
-          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
-          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
-          "min_temperature": "Plancher pour tous les thermostats pendant la réduction.",
+          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
+          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction. Utilisé le matin, et aussi le soir sauf si des températures du soir sont réglées plus bas.",
           "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
           "season_enabled": "Désactivé = mini défis toute l'année.",
           "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
           "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
+        },
+        "sections": {
+          "pm_temperatures": {
+            "name": "Températures du soir (facultatif)",
+            "description": "Utiliser des températures différentes pour la période du soir. Décoché = le soir utilise les mêmes valeurs que le matin.",
+            "data": {
+              "pm_separate_temperatures": "Températures différentes le soir",
+              "pm_preheat_offset": "Préchauffe du soir (+°C)",
+              "pm_reduction_offset": "Réduction du soir (−°C)",
+              "pm_min_temperature": "Soir : ne jamais descendre sous"
+            }
+          }
         }
       }
     },

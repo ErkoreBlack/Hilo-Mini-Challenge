@@ -8,6 +8,7 @@ import voluptuous as vol
 
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.core import callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import selector
 
 from .const import (
@@ -19,6 +20,10 @@ from .const import (
     CONF_MIN_TEMPERATURE,
     CONF_PM_ENABLED,
     CONF_PM_END,
+    CONF_PM_MIN_TEMPERATURE,
+    CONF_PM_PREHEAT_OFFSET,
+    CONF_PM_REDUCTION_OFFSET,
+    CONF_PM_SEPARATE,
     CONF_PM_START,
     CONF_PREHEAT_MINUTES,
     CONF_PREHEAT_OFFSET,
@@ -31,6 +36,7 @@ from .const import (
     CONF_WEEKDAYS,
     DEFAULTS,
     DOMAIN,
+    SECTION_PM_TEMPS,
     SWITCH_DOMAINS,
     WEEKDAYS,
 )
@@ -79,8 +85,32 @@ def build_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_PREHEAT_OFFSET, default=v[CONF_PREHEAT_OFFSET]): _num(0, 3, 0.5, "°C"),
             vol.Required(CONF_REDUCTION_OFFSET, default=v[CONF_REDUCTION_OFFSET]): _num(0.5, 10, 0.5, "°C"),
             vol.Required(CONF_MIN_TEMPERATURE, default=v[CONF_MIN_TEMPERATURE]): _num(5, 25, 0.5, "°C"),
+            vol.Required(SECTION_PM_TEMPS): section(
+                vol.Schema(
+                    {
+                        vol.Required(CONF_PM_SEPARATE, default=v[CONF_PM_SEPARATE]): selector.BooleanSelector(),
+                        vol.Required(CONF_PM_PREHEAT_OFFSET, default=v[CONF_PM_PREHEAT_OFFSET]): _num(
+                            0, 3, 0.5, "°C"
+                        ),
+                        vol.Required(CONF_PM_REDUCTION_OFFSET, default=v[CONF_PM_REDUCTION_OFFSET]): _num(
+                            0.5, 10, 0.5, "°C"
+                        ),
+                        vol.Required(CONF_PM_MIN_TEMPERATURE, default=v[CONF_PM_MIN_TEMPERATURE]): _num(
+                            5, 25, 0.5, "°C"
+                        ),
+                    }
+                ),
+                {"collapsed": not v[CONF_PM_SEPARATE]},
+            ),
         }
     )
+
+
+def flatten(user_input: dict[str, Any]) -> dict[str, Any]:
+    """Store the section's fields at the top level, like the others."""
+    data = dict(user_input)
+    data.update(data.pop(SECTION_PM_TEMPS, None) or {})
+    return data
 
 
 def validate(user_input: dict[str, Any]) -> dict[str, str]:
@@ -104,6 +134,7 @@ class MiniChallengeConfigFlow(ConfigFlow, domain=DOMAIN):
         """First (and only) step."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = flatten(user_input)
             errors = validate(user_input)
             if not errors:
                 return self.async_create_entry(title="Mini défis Hilo", data=user_input)
@@ -125,6 +156,7 @@ class MiniChallengeOptionsFlow(OptionsFlow):
         """Single step."""
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = flatten(user_input)
             errors = validate(user_input)
             if not errors:
                 return self.async_create_entry(data=user_input)

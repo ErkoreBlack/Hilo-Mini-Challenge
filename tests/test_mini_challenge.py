@@ -83,11 +83,17 @@ def _status(hass):
 async def test_config_flow(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM
-    bad = {**CONFIG, "climate_entities": []}
+    bad = {**CONFIG, "climate_entities": [], "pm_temperatures": {}}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
     assert result["errors"] == {"base": "no_devices"}
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
+    pm = {"pm_separate_temperatures": True, "pm_preheat_offset": 0.5,
+          "pm_reduction_offset": 2.0, "pm_min_temperature": 17.0}
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**CONFIG, "pm_temperatures": pm})
     assert result["type"] is FlowResultType.CREATE_ENTRY
+    # stored flat, next to the other settings
+    assert result["data"]["pm_reduction_offset"] == 2.0
+    assert "pm_temperatures" not in result["data"]
 
 
 async def test_full_day(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -203,7 +209,7 @@ async def test_options_flow_reloads(hass, freezer) -> None:
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {**CONFIG, "am_enabled": False})
+        result["flow_id"], {**CONFIG, "am_enabled": False, "pm_temperatures": {}})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert _status(hass).attributes["period"] == "pm"
@@ -403,3 +409,45 @@ async def test_power_outage_19h45_to_23h50(hass, freezer) -> None:
     assert hass.states.get("switch.chauffe_eau").state == "on"
     assert _status(hass).attributes["pending_restore"] == {}
     assert _status(hass).state == "scheduled"
+
+
+async def _run_day(hass, freezer, **extra):
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(local(3, 0))
+    hass.states.async_set("sensor.defi_hilo", "off", {"next_events": []})
+    hass.states.async_set("climate.salon", "heat", {"temperature": 21.0, "target_temp_step": 0.5})
+    hass.states.async_set("climate.chambre", "heat", {"temperature": 19.0, "target_temp_step": 0.5})
+
+    async def set_temp(call: ServiceCall):
+        st = hass.states.get(call.data["entity_id"])
+        hass.states.async_set(call.data["entity_id"], st.state, {**st.attributes, "temperature": call.data["temperature"]})
+
+    hass.services.async_register("climate", "set_temperature", set_temp)
+    entry = MockConfigEntry(domain=DOMAIN, title="Mini défis Hilo", data={**CONFIG, **extra})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    seen = {}
+    for name, when in (("am_pre", local(5, 30)), ("am_red", local(7, 0)), ("am_after", local(11, 0)),
+                       ("pm_pre", local(15, 30)), ("pm_red", local(17, 0)), ("pm_after", local(21, 0))):
+        await _goto(hass, freezer, when)
+        seen[name] = (setpoint(hass, "climate.salon"), setpoint(hass, "climate.chambre"))
+    return seen
+
+
+async def test_evening_uses_its_own_temperatures(hass, freezer) -> None:
+    seen = await _run_day(hass, freezer, pm_separate_temperatures=True, pm_preheat_offset=0.5,
+                          pm_reduction_offset=2.0, pm_min_temperature=17.5)
+    # Morning: +1 / -3 / floor 15
+    assert seen["am_pre"] == (22.0, 20.0)
+    assert seen["am_red"] == (18.0, 16.0)
+    assert seen["am_after"] == (21.0, 19.0)
+    # Evening: +0.5 / -2 / floor 17.5
+    assert seen["pm_pre"] == (21.5, 19.5)
+    assert seen["pm_red"] == (19.0, 17.5)
+    assert seen["pm_after"] == (21.0, 19.0)
+
+
+async def test_evening_same_as_morning_when_unchecked(hass, freezer) -> None:
+    seen = await _run_day(hass, freezer, pm_separate_temperatures=False, pm_reduction_offset=2.0)
+    assert seen["pm_red"] == seen["am_red"] == (18.0, 16.0)

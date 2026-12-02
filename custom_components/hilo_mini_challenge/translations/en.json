@@ -29,13 +29,25 @@
           "climate_entities": "Thermostats to adjust (optional if you pick on/off devices). Each one's current setpoint is saved and restored after the challenge.",
           "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
           "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
-          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
-          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
-          "min_temperature": "Floor for any thermostat during reduction.",
+          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat. Used for the morning, and for the evening too unless evening temperatures are set below.",
+          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction. Used for the morning, and for the evening too unless evening temperatures are set below.",
+          "min_temperature": "Floor for any thermostat during reduction. Used for the morning, and for the evening too unless evening temperatures are set below.",
           "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
           "season_enabled": "Off = mini challenges all year.",
           "season_start": "Only the month and day are used; it repeats every year.",
           "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
+        },
+        "sections": {
+          "pm_temperatures": {
+            "name": "Evening temperatures (optional)",
+            "description": "Use different temperatures for the evening window. Unchecked = the evening uses the same values as the morning.",
+            "data": {
+              "pm_separate_temperatures": "Different evening temperatures",
+              "pm_preheat_offset": "Evening pre-heat (+°C)",
+              "pm_reduction_offset": "Evening reduction (−°C)",
+              "pm_min_temperature": "Evening: never go below"
+            }
+          }
         }
       }
     },
@@ -75,13 +87,25 @@
           "climate_entities": "Thermostats to adjust (optional if you pick on/off devices). Each one's current setpoint is saved and restored after the challenge.",
           "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
           "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
-          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
-          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
-          "min_temperature": "Floor for any thermostat during reduction.",
+          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat. Used for the morning, and for the evening too unless evening temperatures are set below.",
+          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction. Used for the morning, and for the evening too unless evening temperatures are set below.",
+          "min_temperature": "Floor for any thermostat during reduction. Used for the morning, and for the evening too unless evening temperatures are set below.",
           "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
           "season_enabled": "Off = mini challenges all year.",
           "season_start": "Only the month and day are used; it repeats every year.",
           "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
+        },
+        "sections": {
+          "pm_temperatures": {
+            "name": "Evening temperatures (optional)",
+            "description": "Use different temperatures for the evening window. Unchecked = the evening uses the same values as the morning.",
+            "data": {
+              "pm_separate_temperatures": "Different evening temperatures",
+              "pm_preheat_offset": "Evening pre-heat (+°C)",
+              "pm_reduction_offset": "Evening reduction (−°C)",
+              "pm_min_temperature": "Evening: never go below"
+            }
+          }
         }
       }
     },

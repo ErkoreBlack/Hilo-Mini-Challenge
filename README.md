@@ -31,6 +31,14 @@ Each mini challenge goes through the same phases as `sensor.defi_hilo`:
 If a real challenge starts **during** a mini challenge, the mini challenge is aborted at once,
 your setpoints are restored, and Hilo takes over.
 
+### Different temperatures in the evening
+
+By default both windows use the same **Pre-heat (+°C)**, **Reduction (−°C)** and **Never go below**
+values. Open the **Evening temperatures (optional)** section of the settings and check
+**Different evening temperatures** to give the evening window its own three values, for example a
+gentler −2 °C in the evening when everyone is home and a −3 °C in the morning.
+Manual mini challenges (`start_now`) use the morning values.
+
 ### On/off devices (hot water tank, etc.)
 
 Pick any `switch`, `input_boolean`, `light` or `fan` under **On/off devices**. They stay on during
@@ -106,4 +114,4 @@ only on cold days.
   they're back.
 - When a real challenge interrupts a mini challenge, on/off devices (hot water tank) are turned back on
   right away; Hilo or your own automations turn them off for the real reduction.
-- Tests: `pip install pytest-homeassistant-custom-component && pytest` (20 tests).
+- Tests: `pip install pytest-homeassistant-custom-component && pytest` (22 tests).

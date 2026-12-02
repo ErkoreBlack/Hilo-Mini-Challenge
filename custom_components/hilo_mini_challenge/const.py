@@ -19,6 +19,12 @@ CONF_RECOVERY_MINUTES = "recovery_minutes"
 CONF_PREHEAT_OFFSET = "preheat_offset"
 CONF_REDUCTION_OFFSET = "reduction_offset"
 CONF_MIN_TEMPERATURE = "min_temperature"
+# Optional evening-specific temperatures
+SECTION_PM_TEMPS = "pm_temperatures"
+CONF_PM_SEPARATE = "pm_separate_temperatures"
+CONF_PM_PREHEAT_OFFSET = "pm_preheat_offset"
+CONF_PM_REDUCTION_OFFSET = "pm_reduction_offset"
+CONF_PM_MIN_TEMPERATURE = "pm_min_temperature"
 CONF_SWITCHES = "switch_entities"
 CONF_SEASON_ENABLED = "season_enabled"
 CONF_SEASON_START = "season_start"
@@ -42,6 +48,10 @@ DEFAULTS: dict = {
     CONF_PREHEAT_OFFSET: 1.0,
     CONF_REDUCTION_OFFSET: 3.0,
     CONF_MIN_TEMPERATURE: 15.0,
+    CONF_PM_SEPARATE: False,
+    CONF_PM_PREHEAT_OFFSET: 1.0,
+    CONF_PM_REDUCTION_OFFSET: 3.0,
+    CONF_PM_MIN_TEMPERATURE: 15.0,
     # On/off loads (hot water tank, etc.) turned off during the reduction
     CONF_SWITCHES: [],
     # Season: only month and day are used, it repeats every year
