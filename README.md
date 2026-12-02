@@ -1,5 +1,8 @@
 # Hilo Mini Challenge (Mini défis Hilo)
 
+[![Validate](https://github.com/ErkoreBlack/Hilo-Mini-Challenge/actions/workflows/validate.yml/badge.svg)](https://github.com/ErkoreBlack/Hilo-Mini-Challenge/actions/workflows/validate.yml)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
+
 A companion integration for [dvd-dev/hilo](https://github.com/dvd-dev/hilo).
 It runs **mini Hilo challenges** during the usual peak windows (AM 6–10 h, PM 16–20 h), and
 only when **no real Hilo challenge** is running or scheduled at that time. It's a way to
@@ -34,7 +37,7 @@ still restored at the right time.
 
 1. Copy `custom_components/hilo_mini_challenge` into your HA `config/custom_components/` folder
    (next to `custom_components/hilo`).
-   *Or* push this folder to a GitHub repo and add it to HACS as a custom repository (type: Integration).
+   *Or* in HACS → ⋮ → **Custom repositories**, add `https://github.com/ErkoreBlack/Hilo-Mini-Challenge` (type: Integration), then download it.
 2. Restart Home Assistant.
 3. **Settings → Devices & services → Add integration → "Hilo Mini Challenge"**.
 4. Pick `sensor.defi_hilo`, your thermostats, the windows and the offsets.

@@ -1,12 +1,17 @@
 {
   "domain": "hilo_mini_challenge",
   "name": "Hilo Mini Challenge",
-  "after_dependencies": ["hilo"],
-  "codeowners": [],
+  "after_dependencies": [
+    "hilo"
+  ],
+  "codeowners": [
+    "@ErkoreBlack"
+  ],
   "config_flow": true,
-  "documentation": "https://github.com/dvd-dev/hilo",
+  "documentation": "https://github.com/ErkoreBlack/Hilo-Mini-Challenge",
   "integration_type": "service",
   "iot_class": "calculated",
+  "issue_tracker": "https://github.com/ErkoreBlack/Hilo-Mini-Challenge/issues",
   "requirements": [],
   "version": "0.1.0"
 }
