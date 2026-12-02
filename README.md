@@ -100,6 +100,10 @@ only on cold days.
   challenge already in reduction), the extension keeps the values and retries every 30 s until the lock
   lifts. You can see what's waiting in the `pending_restore` attribute of the status sensor.
   Mini challenges themselves don't lock the thermostats.
+- **Power outage / restart:** the saved setpoints and the current phase are stored on disk. When HA
+  comes back (even hours later, after the window is over), it restores everything. If Hilo hasn't
+  reconnected yet and the thermostats are still `unavailable`, it waits and retries every 30 s until
+  they're back.
 - When a real challenge interrupts a mini challenge, on/off devices (hot water tank) are turned back on
   right away; Hilo or your own automations turn them off for the real reduction.
-- Tests: `pip install pytest-homeassistant-custom-component && pytest` (19 tests).
+- Tests: `pip install pytest-homeassistant-custom-component && pytest` (20 tests).

@@ -419,7 +419,18 @@ class MiniChallengeManager:
                 self.pending_on.append(entity_id)
         self.switched_off = []
 
+    def _ready(self, entity_id: str) -> bool:
+        """HA silently ignores service calls to missing/unavailable entities."""
+        state = self.hass.states.get(entity_id)
+        return state is not None and state.state not in (STATE_UNAVAILABLE, "unknown")
+
     async def _async_retry_pending(self) -> None:
+        # Forget devices removed from the configuration
+        configured = set(self.config[CONF_CLIMATES]) | set(self.config[CONF_SWITCHES])
+        self.pending_setpoints = {
+            k: v for k, v in self.pending_setpoints.items() if k in configured
+        }
+        self.pending_on = [k for k in self.pending_on if k in configured]
         for entity_id, value in list(self.pending_setpoints.items()):
             if await self._async_set(entity_id, value, quiet=True):
                 del self.pending_setpoints[entity_id]
@@ -440,6 +451,11 @@ class MiniChallengeManager:
     async def _async_call(
         self, domain: str, service: str, entity_id: str, quiet: bool = False
     ) -> bool:
+        if not self._ready(entity_id):
+            (_LOGGER.debug if quiet else _LOGGER.warning)(
+                "%s is not available, will retry %s", entity_id, service
+            )
+            return False
         try:
             await self.hass.services.async_call(
                 domain, service, {ATTR_ENTITY_ID: entity_id}, blocking=True
@@ -452,6 +468,11 @@ class MiniChallengeManager:
         return True
 
     async def _async_set(self, entity_id: str, temperature: float, quiet: bool = False) -> bool:
+        if not self._ready(entity_id):
+            (_LOGGER.debug if quiet else _LOGGER.warning)(
+                "%s is not available, will retry setting %s", entity_id, temperature
+            )
+            return False
         try:
             await self.hass.services.async_call(
                 CLIMATE_DOMAIN,

@@ -352,3 +352,54 @@ async def test_restore_retried_while_hilo_lock_active(hass, freezer) -> None:
     await _goto(hass, freezer, local(9, 59))
     assert setpoint(hass, "climate.salon") == 21.0
     assert _status(hass).attributes["pending_restore"] == {}
+
+
+async def test_power_outage_19h45_to_23h50(hass, freezer) -> None:
+    """HA and the thermostats go down mid-reduction and come back after the window."""
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(local(19, 45))
+    hass.states.async_set("sensor.defi_hilo", "off", {"next_events": []})
+    hass.states.async_set("climate.salon", "heat", {"temperature": 21.0, "target_temp_step": 0.5})
+    hass.states.async_set("switch.chauffe_eau", "on")
+
+    async def set_temp(call: ServiceCall):
+        st = hass.states.get(call.data["entity_id"])
+        hass.states.async_set(call.data["entity_id"], st.state, {**st.attributes, "temperature": call.data["temperature"]})
+
+    async def turn(call: ServiceCall):
+        hass.states.async_set(call.data["entity_id"], "on" if call.service == "turn_on" else "off")
+
+    hass.services.async_register("climate", "set_temperature", set_temp)
+    hass.services.async_register("homeassistant", "turn_on", turn)
+    hass.services.async_register("homeassistant", "turn_off", turn)
+    entry = MockConfigEntry(domain=DOMAIN, title="Mini défis Hilo", data={
+        **CONFIG, "climate_entities": ["climate.salon"], "switch_entities": ["switch.chauffe_eau"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _status(hass).state == "reduction"
+    assert setpoint(hass, "climate.salon") == 18.0
+    assert hass.states.get("switch.chauffe_eau").state == "off"
+
+    # Power loss at 19:45
+    await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+
+    # 23:50: HA boots, Hilo hasn't reconnected yet
+    freezer.move_to(local(23, 50))
+    hass.states.async_set("climate.salon", "unavailable", {})
+    hass.states.async_set("switch.chauffe_eau", "unavailable", {})
+    hass.states.async_set("sensor.defi_hilo", "unknown", {})
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert _status(hass).attributes["pending_restore"] == {"climate.salon": 21.0}
+
+    # Hilo reconnects; the thermostat still holds the reduced setpoint
+    hass.states.async_set("climate.salon", "heat", {"temperature": 18.0, "target_temp_step": 0.5})
+    hass.states.async_set("switch.chauffe_eau", "off")
+    hass.states.async_set("sensor.defi_hilo", "off", {"next_events": []})
+    await _goto(hass, freezer, local(23, 51))
+    assert setpoint(hass, "climate.salon") == 21.0
+    assert hass.states.get("switch.chauffe_eau").state == "on"
+    assert _status(hass).attributes["pending_restore"] == {}
+    assert _status(hass).state == "scheduled"
