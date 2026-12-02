@@ -95,6 +95,9 @@ class MiniChallengeManager:
         self.saved_setpoints: dict[str, float] = {}
         self.applied_setpoints: dict[str, float] = {}
         self.switched_off: list[str] = []  # loads we turned off (to turn back on)
+        # Restores refused (e.g. Hilo challenge lock): retried every tick
+        self.pending_setpoints: dict[str, float] = {}
+        self.pending_on: list[str] = []
         self.skipped: dict[str, str] = {}  # window key -> reason
         self.last_skip: dict[str, Any] | None = None
         self.completed_count: int = 0
@@ -120,6 +123,8 @@ class MiniChallengeManager:
         self.saved_setpoints = data.get("saved_setpoints", {})
         self.applied_setpoints = data.get("applied_setpoints", {})
         self.switched_off = data.get("switched_off", [])
+        self.pending_setpoints = data.get("pending_setpoints", {})
+        self.pending_on = data.get("pending_on", [])
         self.skipped = data.get("skipped", {})
         self.last_skip = data.get("last_skip")
         self.completed_count = data.get("completed_count", 0)
@@ -202,6 +207,7 @@ class MiniChallengeManager:
         if self.manual_window and now >= self.manual_window.recovery_end:
             self.manual_window = None
         self._prune_skipped(now)
+        await self._async_retry_pending()
 
         if not self.enabled:
             if self.active_window is not None:
@@ -370,7 +376,10 @@ class MiniChallengeManager:
             return
         for entity_id in self._usable_climates():
             state = self.hass.states.get(entity_id)
-            self.saved_setpoints[entity_id] = float(state.attributes[ATTR_TEMPERATURE])
+            # A setpoint still waiting to be restored is the real "user" value
+            self.saved_setpoints[entity_id] = self.pending_setpoints.pop(
+                entity_id, float(state.attributes[ATTR_TEMPERATURE])
+            )
         _LOGGER.debug("Saved setpoints: %s", self.saved_setpoints)
 
     def _target(self, entity_id: str, base: float, offset: float) -> float:
@@ -395,13 +404,29 @@ class MiniChallengeManager:
                 self.applied_setpoints[entity_id] = target
 
     async def _async_restore(self) -> None:
+        """Give back the user's setpoints and turn loads back on.
+
+        Anything refused (Hilo's challenge lock refuses setpoint changes
+        during a real reduction) is kept and retried until it succeeds.
+        """
         for entity_id, value in self.saved_setpoints.items():
-            await self._async_set(entity_id, value)
+            if not await self._async_set(entity_id, value):
+                self.pending_setpoints[entity_id] = value
         self.saved_setpoints = {}
         self.applied_setpoints = {}
         for entity_id in self.switched_off:
-            await self._async_call("homeassistant", SERVICE_TURN_ON, entity_id)
+            if not await self._async_call("homeassistant", SERVICE_TURN_ON, entity_id):
+                self.pending_on.append(entity_id)
         self.switched_off = []
+
+    async def _async_retry_pending(self) -> None:
+        for entity_id, value in list(self.pending_setpoints.items()):
+            if await self._async_set(entity_id, value, quiet=True):
+                del self.pending_setpoints[entity_id]
+                _LOGGER.info("Restored %s to %s after retry", entity_id, value)
+        for entity_id in list(self.pending_on):
+            if await self._async_call("homeassistant", SERVICE_TURN_ON, entity_id, quiet=True):
+                self.pending_on.remove(entity_id)
 
     async def _async_switches_off(self) -> None:
         """Turn off the on/off loads that are currently on."""
@@ -412,17 +437,21 @@ class MiniChallengeManager:
             if await self._async_call("homeassistant", SERVICE_TURN_OFF, entity_id):
                 self.switched_off.append(entity_id)
 
-    async def _async_call(self, domain: str, service: str, entity_id: str) -> bool:
+    async def _async_call(
+        self, domain: str, service: str, entity_id: str, quiet: bool = False
+    ) -> bool:
         try:
             await self.hass.services.async_call(
                 domain, service, {ATTR_ENTITY_ID: entity_id}, blocking=True
             )
         except Exception as err:  # noqa: BLE001 - keep going with other loads
-            _LOGGER.warning("Could not %s %s: %s", service, entity_id, err)
+            (_LOGGER.debug if quiet else _LOGGER.warning)(
+                "Could not %s %s: %s", service, entity_id, err
+            )
             return False
         return True
 
-    async def _async_set(self, entity_id: str, temperature: float) -> bool:
+    async def _async_set(self, entity_id: str, temperature: float, quiet: bool = False) -> bool:
         try:
             await self.hass.services.async_call(
                 CLIMATE_DOMAIN,
@@ -431,7 +460,9 @@ class MiniChallengeManager:
                 blocking=True,
             )
         except Exception as err:  # noqa: BLE001 - keep going with other rooms
-            _LOGGER.warning("Could not set %s to %s: %s", entity_id, temperature, err)
+            (_LOGGER.debug if quiet else _LOGGER.warning)(
+                "Could not set %s to %s (will retry): %s", entity_id, temperature, err
+            )
             return False
         return True
 
@@ -444,6 +475,8 @@ class MiniChallengeManager:
                 "saved_setpoints": self.saved_setpoints,
                 "applied_setpoints": self.applied_setpoints,
                 "switched_off": self.switched_off,
+                "pending_setpoints": self.pending_setpoints,
+                "pending_on": self.pending_on,
                 "skipped": self.skipped,
                 "last_skip": self.last_skip,
                 "completed_count": self.completed_count,
@@ -466,6 +499,7 @@ class MiniChallengeManager:
             "saved_setpoints": dict(self.saved_setpoints),
             "applied_setpoints": dict(self.applied_setpoints),
             "switched_off": list(self.switched_off),
+            "pending_restore": dict(self.pending_setpoints),
             "last_skip": self.last_skip,
             "completed_count": self.completed_count,
             "last_completed": self.last_completed,

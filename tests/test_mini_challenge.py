@@ -306,3 +306,49 @@ def test_in_season_wraps_new_year() -> None:
     assert not in_season(date(2026, 11, 30), cfg)
     summer = {"season_enabled": True, "season_start": "2026-06-01", "season_end": "2026-08-31"}
     assert in_season(date(2030, 7, 1), summer) and not in_season(date(2030, 9, 1), summer)
+
+
+async def test_restore_retried_while_hilo_lock_active(hass, freezer) -> None:
+    """Real challenge first seen in reduction: Hilo's lock refuses setpoints."""
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(local(6, 30))
+    hass.states.async_set("sensor.defi_hilo", "off", {"next_events": []})
+    hass.states.async_set("climate.salon", "heat", {"temperature": 21.0, "target_temp_step": 0.5})
+    hass.states.async_set("switch.chauffe_eau", "on")
+    lock = {"on": False}
+
+    async def set_temp(call: ServiceCall):
+        if lock["on"]:
+            raise HomeAssistantError("Challenge lock is active, unable to change temperature target")
+        st = hass.states.get(call.data["entity_id"])
+        hass.states.async_set(call.data["entity_id"], st.state, {**st.attributes, "temperature": call.data["temperature"]})
+
+    async def turn(call: ServiceCall):
+        hass.states.async_set(call.data["entity_id"], "on" if call.service == "turn_on" else "off")
+
+    hass.services.async_register("climate", "set_temperature", set_temp)
+    hass.services.async_register("homeassistant", "turn_on", turn)
+    hass.services.async_register("homeassistant", "turn_off", turn)
+    entry = MockConfigEntry(domain=DOMAIN, title="Mini défis Hilo", data={
+        **CONFIG, "climate_entities": ["climate.salon"], "switch_entities": ["switch.chauffe_eau"]})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert setpoint(hass, "climate.salon") == 18.0
+    assert hass.states.get("switch.chauffe_eau").state == "off"
+
+    lock["on"] = True
+    hass.states.async_set("sensor.defi_hilo", "reduction", {"next_events": []})
+    await hass.async_block_till_done()
+    # Tank given back right away (Hilo handles it), thermostat refused -> pending
+    assert hass.states.get("switch.chauffe_eau").state == "on"
+    assert setpoint(hass, "climate.salon") == 18.0
+    assert _status(hass).attributes["pending_restore"] == {"climate.salon": 21.0}
+
+    await _goto(hass, freezer, local(7, 0))
+    assert setpoint(hass, "climate.salon") == 18.0  # still locked
+
+    lock["on"] = False  # lock lifts near the end of the real reduction
+    await _goto(hass, freezer, local(9, 59))
+    assert setpoint(hass, "climate.salon") == 21.0
+    assert _status(hass).attributes["pending_restore"] == {}

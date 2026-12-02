@@ -93,6 +93,13 @@ only on cold days.
 - If you turn a device back on by hand during the reduction, it simply stays on.
 - If you change a setpoint by hand during a mini challenge, it is overwritten with the
   saved value at recovery (same behaviour as real Hilo challenges).
-- If you enabled the Hilo option that locks thermostats during challenges, it only applies to
-  real challenges, so it doesn't affect mini challenges.
-- Tests: `pip install pytest-homeassistant-custom-component && pytest` (18 tests).
+- **Hilo's challenge lock:** if you enabled the Hilo option that locks thermostats, Hilo refuses
+  setpoint changes during a real challenge's reduction. A mini challenge normally gives your setpoints
+  back before that (as soon as the real challenge is announced for the same time, or at the latest when
+  its pre-heat starts). If the restore is refused anyway (e.g. HA restarted and first saw the real
+  challenge already in reduction), the extension keeps the values and retries every 30 s until the lock
+  lifts. You can see what's waiting in the `pending_restore` attribute of the status sensor.
+  Mini challenges themselves don't lock the thermostats.
+- When a real challenge interrupts a mini challenge, on/off devices (hot water tank) are turned back on
+  right away; Hilo or your own automations turn them off for the real reduction.
+- Tests: `pip install pytest-homeassistant-custom-component && pytest` (19 tests).
