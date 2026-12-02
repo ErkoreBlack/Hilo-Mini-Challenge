@@ -1,0 +1,28 @@
+start_now:
+  fields:
+    duration:
+      default: 60
+      selector:
+        number:
+          min: 5
+          max: 480
+          step: 5
+          unit_of_measurement: min
+    preheat:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 240
+          step: 5
+          unit_of_measurement: min
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hilo_mini_challenge
+cancel:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: hilo_mini_challenge

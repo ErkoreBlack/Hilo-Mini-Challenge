@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hilo mini challenges",
+        "description": "Runs a small Hilo-style challenge (pre-heat, reduction, recovery) during the peak windows, only when no real Hilo challenge is running or scheduled at that time.",
+        "data": {
+          "challenge_entity": "Hilo challenge sensor",
+          "climate_entities": "Thermostats",
+          "am_enabled": "Morning window",
+          "am_start": "Morning reduction start",
+          "am_end": "Morning reduction end",
+          "pm_enabled": "Evening window",
+          "pm_start": "Evening reduction start",
+          "pm_end": "Evening reduction end",
+          "weekdays": "Days",
+          "preheat_minutes": "Pre-heat duration",
+          "recovery_minutes": "Recovery duration",
+          "preheat_offset": "Pre-heat (+°C)",
+          "reduction_offset": "Reduction (−°C)",
+          "min_temperature": "Never go below"
+        },
+        "data_description": {
+          "challenge_entity": "Usually sensor.defi_hilo from the Hilo integration.",
+          "climate_entities": "Thermostats to adjust. Each one's current setpoint is saved and restored after the challenge.",
+          "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
+          "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
+          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
+          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
+          "min_temperature": "Floor for any thermostat during reduction."
+        }
+      }
+    },
+    "error": {
+      "no_climates": "Pick at least one thermostat.",
+      "no_weekdays": "Pick at least one day.",
+      "no_window": "Enable the morning or the evening window."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Mini challenge settings",
+        "description": "Runs a small Hilo-style challenge (pre-heat, reduction, recovery) during the peak windows, only when no real Hilo challenge is running or scheduled at that time.",
+        "data": {
+          "challenge_entity": "Hilo challenge sensor",
+          "climate_entities": "Thermostats",
+          "am_enabled": "Morning window",
+          "am_start": "Morning reduction start",
+          "am_end": "Morning reduction end",
+          "pm_enabled": "Evening window",
+          "pm_start": "Evening reduction start",
+          "pm_end": "Evening reduction end",
+          "weekdays": "Days",
+          "preheat_minutes": "Pre-heat duration",
+          "recovery_minutes": "Recovery duration",
+          "preheat_offset": "Pre-heat (+°C)",
+          "reduction_offset": "Reduction (−°C)",
+          "min_temperature": "Never go below"
+        },
+        "data_description": {
+          "challenge_entity": "Usually sensor.defi_hilo from the Hilo integration.",
+          "climate_entities": "Thermostats to adjust. Each one's current setpoint is saved and restored after the challenge.",
+          "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
+          "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
+          "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
+          "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
+          "min_temperature": "Floor for any thermostat during reduction."
+        }
+      }
+    },
+    "error": {
+      "no_climates": "Pick at least one thermostat.",
+      "no_weekdays": "Pick at least one day.",
+      "no_window": "Enable the morning or the evening window."
+    }
+  },
+  "selector": {
+    "weekdays": {
+      "options": {
+        "mon": "Monday",
+        "tue": "Tuesday",
+        "wed": "Wednesday",
+        "thu": "Thursday",
+        "fri": "Friday",
+        "sat": "Saturday",
+        "sun": "Sunday"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "Status",
+        "state": {
+          "off": "Off",
+          "scheduled": "Scheduled",
+          "pre_heat": "Pre-heat",
+          "reduction": "Reduction",
+          "recovery": "Recovery"
+        }
+      },
+      "next_start": {
+        "name": "Next start"
+      }
+    },
+    "switch": {
+      "enabled": {
+        "name": "Mini challenges"
+      }
+    }
+  },
+  "services": {
+    "start_now": {
+      "name": "Start a mini challenge now",
+      "description": "Starts a manual mini challenge right away (refused if a real Hilo challenge is on).",
+      "fields": {
+        "duration": {
+          "name": "Duration",
+          "description": "Length of the reduction in minutes."
+        },
+        "preheat": {
+          "name": "Pre-heat",
+          "description": "Pre-heat minutes before the reduction (0 = reduce immediately)."
+        },
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only this Hilo Mini Challenge entry (default: all)."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Cancel mini challenge",
+      "description": "Stops the running mini challenge and restores setpoints, or skips the next one.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entry",
+          "description": "Only this Hilo Mini Challenge entry (default: all)."
+        }
+      }
+    }
+  }
+}

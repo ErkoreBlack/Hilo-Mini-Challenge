@@ -1,0 +1,12 @@
+{
+  "domain": "hilo_mini_challenge",
+  "name": "Hilo Mini Challenge",
+  "after_dependencies": ["hilo"],
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/dvd-dev/hilo",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "requirements": [],
+  "version": "0.1.0"
+}

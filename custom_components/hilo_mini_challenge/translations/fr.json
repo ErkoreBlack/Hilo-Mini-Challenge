@@ -1,0 +1,143 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Mini défis Hilo",
+        "description": "Lance un petit défi façon Hilo (préchauffe, réduction, reprise) pendant les heures de pointe, seulement s'il n'y a aucun vrai défi Hilo en cours ou prévu à ce moment-là.",
+        "data": {
+          "challenge_entity": "Capteur Défi Hilo",
+          "climate_entities": "Thermostats",
+          "am_enabled": "Période du matin",
+          "am_start": "Début de la réduction (matin)",
+          "am_end": "Fin de la réduction (matin)",
+          "pm_enabled": "Période du soir",
+          "pm_start": "Début de la réduction (soir)",
+          "pm_end": "Fin de la réduction (soir)",
+          "weekdays": "Jours",
+          "preheat_minutes": "Durée de la préchauffe",
+          "recovery_minutes": "Durée de la reprise",
+          "preheat_offset": "Préchauffe (+°C)",
+          "reduction_offset": "Réduction (−°C)",
+          "min_temperature": "Ne jamais descendre sous"
+        },
+        "data_description": {
+          "challenge_entity": "Habituellement sensor.defi_hilo de l'intégration Hilo.",
+          "climate_entities": "Thermostats à ajuster. La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
+          "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
+          "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
+          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
+          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction."
+        }
+      }
+    },
+    "error": {
+      "no_climates": "Choisissez au moins un thermostat.",
+      "no_weekdays": "Choisissez au moins un jour.",
+      "no_window": "Activez la période du matin ou du soir."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Réglages des mini défis",
+        "description": "Lance un petit défi façon Hilo (préchauffe, réduction, reprise) pendant les heures de pointe, seulement s'il n'y a aucun vrai défi Hilo en cours ou prévu à ce moment-là.",
+        "data": {
+          "challenge_entity": "Capteur Défi Hilo",
+          "climate_entities": "Thermostats",
+          "am_enabled": "Période du matin",
+          "am_start": "Début de la réduction (matin)",
+          "am_end": "Fin de la réduction (matin)",
+          "pm_enabled": "Période du soir",
+          "pm_start": "Début de la réduction (soir)",
+          "pm_end": "Fin de la réduction (soir)",
+          "weekdays": "Jours",
+          "preheat_minutes": "Durée de la préchauffe",
+          "recovery_minutes": "Durée de la reprise",
+          "preheat_offset": "Préchauffe (+°C)",
+          "reduction_offset": "Réduction (−°C)",
+          "min_temperature": "Ne jamais descendre sous"
+        },
+        "data_description": {
+          "challenge_entity": "Habituellement sensor.defi_hilo de l'intégration Hilo.",
+          "climate_entities": "Thermostats à ajuster. La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
+          "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
+          "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
+          "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
+          "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction."
+        }
+      }
+    },
+    "error": {
+      "no_climates": "Choisissez au moins un thermostat.",
+      "no_weekdays": "Choisissez au moins un jour.",
+      "no_window": "Activez la période du matin ou du soir."
+    }
+  },
+  "selector": {
+    "weekdays": {
+      "options": {
+        "mon": "Lundi",
+        "tue": "Mardi",
+        "wed": "Mercredi",
+        "thu": "Jeudi",
+        "fri": "Vendredi",
+        "sat": "Samedi",
+        "sun": "Dimanche"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "status": {
+        "name": "État",
+        "state": {
+          "off": "Inactif",
+          "scheduled": "Planifié",
+          "pre_heat": "Préchauffe",
+          "reduction": "Réduction",
+          "recovery": "Reprise"
+        }
+      },
+      "next_start": {
+        "name": "Prochain début"
+      }
+    },
+    "switch": {
+      "enabled": {
+        "name": "Mini défis"
+      }
+    }
+  },
+  "services": {
+    "start_now": {
+      "name": "Lancer un mini défi maintenant",
+      "description": "Lance un mini défi manuel tout de suite (refusé si un vrai défi Hilo est en cours).",
+      "fields": {
+        "duration": {
+          "name": "Durée",
+          "description": "Durée de la réduction en minutes."
+        },
+        "preheat": {
+          "name": "Préchauffe",
+          "description": "Minutes de préchauffe avant la réduction (0 = réduire tout de suite)."
+        },
+        "config_entry_id": {
+          "name": "Entrée",
+          "description": "Seulement cette entrée Mini défis Hilo (par défaut : toutes)."
+        }
+      }
+    },
+    "cancel": {
+      "name": "Annuler le mini défi",
+      "description": "Arrête le mini défi en cours et rétablit les consignes, ou saute le prochain.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée",
+          "description": "Seulement cette entrée Mini défis Hilo (par défaut : toutes)."
+        }
+      }
+    }
+  }
+}

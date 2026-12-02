@@ -1,0 +1,72 @@
+# Example automations for Hilo Mini Challenge.
+# They use the "hilo_mini_challenge_phase" event, so they work no matter
+# what language Home Assistant named the entities in.
+# Paste into automations.yaml (or the YAML editor of a new automation) and
+# replace the entity IDs with yours.
+
+- alias: "Mini défi - Échangeur d'air OFF pendant la réduction"
+  description: Turns the air exchanger off for the reduction, back on after.
+  mode: queued
+  triggers:
+    - trigger: event
+      event_type: hilo_mini_challenge_phase
+  actions:
+    - choose:
+        - conditions: "{{ trigger.event.data.phase == 'reduction' }}"
+          sequence:
+            - action: switch.turn_off
+              target:
+                entity_id: switch.prise_echangeur_d_air
+        - conditions: "{{ trigger.event.data.previous_phase == 'reduction' }}"
+          sequence:
+            - action: switch.turn_on
+              target:
+                entity_id: switch.prise_echangeur_d_air
+
+- alias: "Mini défi - Notification"
+  description: Phone notification at each phase, and when one is skipped/aborted.
+  mode: queued
+  triggers:
+    - trigger: event
+      event_type: hilo_mini_challenge_phase
+  actions:
+    - action: notify.notify
+      data:
+        title: "Mini défi Hilo"
+        message: >-
+          {% set p = trigger.event.data.phase %}
+          {% if trigger.event.data.reason %}Mini défi arrêté ({{ trigger.event.data.reason }}).
+          {% elif p == 'pre_heat' %}Préchauffe en cours.
+          {% elif p == 'reduction' %}Réduction commencée, évitez les gros appareils.
+          {% elif p == 'recovery' %}Mini défi terminé, consignes rétablies.
+          {% else %}Mini défi : {{ p }}{% endif %}
+
+- alias: "Mini défi - Pas de lave-vaisselle pendant la réduction"
+  description: Example of delaying a heavy load until recovery.
+  triggers:
+    - trigger: event
+      event_type: hilo_mini_challenge_phase
+      event_data:
+        phase: recovery
+  actions:
+    - action: switch.turn_on
+      target:
+        entity_id: switch.prise_lave_vaisselle
+
+- alias: "Mini défi - Seulement quand il fait froid"
+  description: >-
+    Turns mini challenges on/off each night depending on the forecast low.
+    Replace the weather entity with yours.
+  triggers:
+    - trigger: time
+      at: "02:00:00"
+  actions:
+    - if: "{{ states('sensor.outdoor_temperature') | float(0) < -5 }}"
+      then:
+        - action: switch.turn_on
+          target:
+            entity_id: switch.mini_defis_hilo_mini_defis
+      else:
+        - action: switch.turn_off
+          target:
+            entity_id: switch.mini_defis_hilo_mini_defis
