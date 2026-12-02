@@ -14,8 +14,8 @@ Each mini challenge goes through the same phases as `sensor.defi_hilo`:
 |---|---|
 | `scheduled` | Waiting for the next window |
 | `pre_heat` | Every selected thermostat gets **+X °C** above *its own* setpoint |
-| `reduction` | Every thermostat goes **−Y °C** below its own setpoint, never under the floor (default 15 °C) |
-| `recovery` | The saved setpoints are restored exactly |
+| `reduction` | Every thermostat goes **−Y °C** below its own setpoint, never under the floor (default 15 °C). On/off devices (hot water tank, plugs…) that are on are turned **off** |
+| `recovery` | The saved setpoints are restored exactly, and the devices that were turned off are turned back **on** |
 | `off` | Disabled, or no window configured |
 
 ## When does a mini challenge NOT run?
@@ -25,9 +25,19 @@ Each mini challenge goes through the same phases as `sensor.defi_hilo`:
   A real challenge scheduled for *tomorrow* does not block today's mini challenges.
 - Hilo is `unavailable`/`unknown` when the mini challenge would start (it never starts blind).
 - The day is not selected, or the switch is off.
+- The date is outside the season (default **December 1 → March 31**, Hilo's winter season).
+  Only the month and day are used, so it repeats every year. Turn "Limit to a season" off to run all year.
 
 If a real challenge starts **during** a mini challenge, the mini challenge is aborted at once,
 your setpoints are restored, and Hilo takes over.
+
+### On/off devices (hot water tank, etc.)
+
+Pick any `switch`, `input_boolean`, `light` or `fan` under **On/off devices**. They stay on during
+pre-heat (so the tank is full of hot water), are turned off when the reduction starts, and are turned
+back on when it ends, or right away if the mini challenge is aborted. A device that was already
+off is left alone and is **not** turned on afterwards. Thermostats are optional if you only want to
+control on/off devices.
 
 A thermostat that is `off` or unavailable when the mini challenge starts is left alone.
 The saved setpoints are stored on disk, so if Home Assistant restarts mid-challenge they are
@@ -49,7 +59,7 @@ Entity IDs depend on your HA language. In French they are:
 
 | Entity | Description |
 |---|---|
-| `sensor.mini_defis_hilo_etat` (EN: `_status`) | Current phase. Attributes: window times, `saved_setpoints`, `last_skip` (reason), `completed_count` |
+| `sensor.mini_defis_hilo_etat` (EN: `_status`) | Current phase. Attributes: window times, `saved_setpoints`, `switched_off`, `last_skip` (reason), `completed_count` |
 | `sensor.mini_defis_hilo_prochain_debut` (EN: `_next_start`) | Timestamp of the next pre-heat |
 | `switch.mini_defis_hilo_mini_defis` (EN: `_mini_challenges`) | Turns automatic mini challenges on/off. Turning it off during a challenge restores setpoints |
 
@@ -80,8 +90,9 @@ only on cold days.
 
 ## Notes
 
+- If you turn a device back on by hand during the reduction, it simply stays on.
 - If you change a setpoint by hand during a mini challenge, it is overwritten with the
   saved value at recovery (same behaviour as real Hilo challenges).
 - If you enabled the Hilo option that locks thermostats during challenges, it only applies to
   real challenges, so it doesn't affect mini challenges.
-- Tests: `pip install pytest-homeassistant-custom-component && pytest` (13 tests).
+- Tests: `pip install pytest-homeassistant-custom-component && pytest` (18 tests).

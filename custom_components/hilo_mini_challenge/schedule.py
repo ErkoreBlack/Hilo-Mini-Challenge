@@ -15,6 +15,9 @@ from .const import (
     CONF_PM_START,
     CONF_PREHEAT_MINUTES,
     CONF_RECOVERY_MINUTES,
+    CONF_SEASON_ENABLED,
+    CONF_SEASON_END,
+    CONF_SEASON_START,
     CONF_WEEKDAYS,
     PHASE_OFF,
     PHASE_PRE_HEAT,
@@ -90,6 +93,26 @@ def parse_time(value: str | time) -> time:
     return time(parts[0], parts[1], parts[2])
 
 
+def _month_day(value: str | date) -> tuple[int, int]:
+    """'YYYY-MM-DD' (year ignored) or 'MM-DD' -> (month, day)."""
+    if isinstance(value, date):
+        return value.month, value.day
+    parts = [int(p) for p in str(value).split("-")]
+    return parts[-2], parts[-1]
+
+
+def in_season(day: date, config: dict[str, Any]) -> bool:
+    """True if `day` is inside the yearly season (wraps over New Year)."""
+    if not config.get(CONF_SEASON_ENABLED):
+        return True
+    start = _month_day(config[CONF_SEASON_START])
+    end = _month_day(config[CONF_SEASON_END])
+    current = (day.month, day.day)
+    if start <= end:
+        return start <= current <= end
+    return current >= start or current <= end
+
+
 def make_window(
     period: str,
     reduction_start: datetime,
@@ -113,6 +136,8 @@ def windows_for_day(day: date, config: dict[str, Any], tz: tzinfo) -> list[Windo
     """All configured windows whose reduction starts on `day`."""
     if WEEKDAYS[day.weekday()] not in config[CONF_WEEKDAYS]:
         return []
+    if not in_season(day, config):
+        return []
     result = []
     for period, enabled, start, end in (
         ("am", CONF_AM_ENABLED, CONF_AM_START, CONF_AM_END),
@@ -135,10 +160,10 @@ def windows_for_day(day: date, config: dict[str, Any], tz: tzinfo) -> list[Windo
 
 
 def candidate_windows(now: datetime, config: dict[str, Any], tz: tzinfo) -> list[Window]:
-    """Windows from yesterday to two days ahead, sorted by start."""
+    """Windows from yesterday up to a week ahead, sorted by start."""
     local_day = now.astimezone(tz).date()
     windows: list[Window] = []
-    for offset in (-1, 0, 1, 2):
+    for offset in range(-1, 8):
         windows.extend(windows_for_day(local_day + timedelta(days=offset), config, tz))
     return sorted(windows, key=lambda w: w.preheat_start)
 

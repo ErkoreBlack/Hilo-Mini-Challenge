@@ -24,9 +24,14 @@ from .const import (
     CONF_PREHEAT_OFFSET,
     CONF_RECOVERY_MINUTES,
     CONF_REDUCTION_OFFSET,
+    CONF_SEASON_ENABLED,
+    CONF_SEASON_END,
+    CONF_SEASON_START,
+    CONF_SWITCHES,
     CONF_WEEKDAYS,
     DEFAULTS,
     DOMAIN,
+    SWITCH_DOMAINS,
     WEEKDAYS,
 )
 
@@ -48,9 +53,15 @@ def build_schema(values: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_CHALLENGE_ENTITY, default=v[CONF_CHALLENGE_ENTITY]): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor")
             ),
-            vol.Required(CONF_CLIMATES, default=v[CONF_CLIMATES]): selector.EntitySelector(
+            vol.Optional(CONF_CLIMATES, default=v[CONF_CLIMATES]): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
+            vol.Optional(CONF_SWITCHES, default=v[CONF_SWITCHES]): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=SWITCH_DOMAINS, multiple=True)
+            ),
+            vol.Required(CONF_SEASON_ENABLED, default=v[CONF_SEASON_ENABLED]): selector.BooleanSelector(),
+            vol.Required(CONF_SEASON_START, default=v[CONF_SEASON_START]): selector.DateSelector(),
+            vol.Required(CONF_SEASON_END, default=v[CONF_SEASON_END]): selector.DateSelector(),
             vol.Required(CONF_AM_ENABLED, default=v[CONF_AM_ENABLED]): selector.BooleanSelector(),
             vol.Required(CONF_AM_START, default=v[CONF_AM_START]): selector.TimeSelector(),
             vol.Required(CONF_AM_END, default=v[CONF_AM_END]): selector.TimeSelector(),
@@ -75,8 +86,8 @@ def build_schema(values: dict[str, Any]) -> vol.Schema:
 def validate(user_input: dict[str, Any]) -> dict[str, str]:
     """Return form errors."""
     errors: dict[str, str] = {}
-    if not user_input[CONF_CLIMATES]:
-        errors[CONF_CLIMATES] = "no_climates"
+    if not user_input.get(CONF_CLIMATES) and not user_input.get(CONF_SWITCHES):
+        errors["base"] = "no_devices"
     if not user_input[CONF_WEEKDAYS]:
         errors[CONF_WEEKDAYS] = "no_weekdays"
     if not user_input[CONF_AM_ENABLED] and not user_input[CONF_PM_ENABLED]:

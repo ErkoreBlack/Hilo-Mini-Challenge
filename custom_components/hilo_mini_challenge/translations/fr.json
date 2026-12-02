@@ -7,6 +7,10 @@
         "data": {
           "challenge_entity": "Capteur Défi Hilo",
           "climate_entities": "Thermostats",
+          "switch_entities": "Appareils on/off",
+          "season_enabled": "Limiter à une saison",
+          "season_start": "Début de la saison",
+          "season_end": "Fin de la saison",
           "am_enabled": "Période du matin",
           "am_start": "Début de la réduction (matin)",
           "am_end": "Fin de la réduction (matin)",
@@ -22,19 +26,23 @@
         },
         "data_description": {
           "challenge_entity": "Habituellement sensor.defi_hilo de l'intégration Hilo.",
-          "climate_entities": "Thermostats à ajuster. La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
+          "climate_entities": "Thermostats à ajuster (facultatif si vous choisissez des appareils on/off). La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
           "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
           "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
           "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
           "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
-          "min_temperature": "Plancher pour tous les thermostats pendant la réduction."
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction.",
+          "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
+          "season_enabled": "Désactivé = mini défis toute l'année.",
+          "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
+          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
         }
       }
     },
     "error": {
-      "no_climates": "Choisissez au moins un thermostat.",
       "no_weekdays": "Choisissez au moins un jour.",
-      "no_window": "Activez la période du matin ou du soir."
+      "no_window": "Activez la période du matin ou du soir.",
+      "no_devices": "Choisissez au moins un thermostat ou un appareil on/off."
     }
   },
   "options": {
@@ -45,6 +53,10 @@
         "data": {
           "challenge_entity": "Capteur Défi Hilo",
           "climate_entities": "Thermostats",
+          "switch_entities": "Appareils on/off",
+          "season_enabled": "Limiter à une saison",
+          "season_start": "Début de la saison",
+          "season_end": "Fin de la saison",
           "am_enabled": "Période du matin",
           "am_start": "Début de la réduction (matin)",
           "am_end": "Fin de la réduction (matin)",
@@ -60,19 +72,23 @@
         },
         "data_description": {
           "challenge_entity": "Habituellement sensor.defi_hilo de l'intégration Hilo.",
-          "climate_entities": "Thermostats à ajuster. La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
+          "climate_entities": "Thermostats à ajuster (facultatif si vous choisissez des appareils on/off). La consigne actuelle de chacun est sauvegardée puis rétablie après le défi.",
           "preheat_minutes": "Temps avant la réduction pendant lequel les pièces sont réchauffées.",
           "recovery_minutes": "Les consignes sont rétablies au début de la reprise. Ceci n'est que la durée d'affichage de « reprise ».",
           "preheat_offset": "Ajouté à la consigne de chaque thermostat pendant la préchauffe.",
           "reduction_offset": "Retiré de la consigne de chaque thermostat pendant la réduction.",
-          "min_temperature": "Plancher pour tous les thermostats pendant la réduction."
+          "min_temperature": "Plancher pour tous les thermostats pendant la réduction.",
+          "switch_entities": "Chauffe-eau, prises, etc. Ceux qui sont allumés sont éteints au début de la réduction et rallumés à la fin. Ceux déjà éteints ne sont pas touchés.",
+          "season_enabled": "Désactivé = mini défis toute l'année.",
+          "season_start": "Seuls le mois et le jour comptent ; se répète chaque année.",
+          "season_end": "Peut tomber l'année suivante (ex. 1er déc. → 31 mars)."
         }
       }
     },
     "error": {
-      "no_climates": "Choisissez au moins un thermostat.",
       "no_weekdays": "Choisissez au moins un jour.",
-      "no_window": "Activez la période du matin ou du soir."
+      "no_window": "Activez la période du matin ou du soir.",
+      "no_devices": "Choisissez au moins un thermostat ou un appareil on/off."
     }
   },
   "selector": {

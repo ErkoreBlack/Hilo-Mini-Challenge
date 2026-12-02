@@ -7,6 +7,10 @@
         "data": {
           "challenge_entity": "Hilo challenge sensor",
           "climate_entities": "Thermostats",
+          "switch_entities": "On/off devices",
+          "season_enabled": "Limit to a season",
+          "season_start": "Season start",
+          "season_end": "Season end",
           "am_enabled": "Morning window",
           "am_start": "Morning reduction start",
           "am_end": "Morning reduction end",
@@ -22,19 +26,23 @@
         },
         "data_description": {
           "challenge_entity": "Usually sensor.defi_hilo from the Hilo integration.",
-          "climate_entities": "Thermostats to adjust. Each one's current setpoint is saved and restored after the challenge.",
+          "climate_entities": "Thermostats to adjust (optional if you pick on/off devices). Each one's current setpoint is saved and restored after the challenge.",
           "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
           "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
           "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
           "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
-          "min_temperature": "Floor for any thermostat during reduction."
+          "min_temperature": "Floor for any thermostat during reduction.",
+          "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
+          "season_enabled": "Off = mini challenges all year.",
+          "season_start": "Only the month and day are used; it repeats every year.",
+          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
         }
       }
     },
     "error": {
-      "no_climates": "Pick at least one thermostat.",
       "no_weekdays": "Pick at least one day.",
-      "no_window": "Enable the morning or the evening window."
+      "no_window": "Enable the morning or the evening window.",
+      "no_devices": "Pick at least one thermostat or one on/off device."
     }
   },
   "options": {
@@ -45,6 +53,10 @@
         "data": {
           "challenge_entity": "Hilo challenge sensor",
           "climate_entities": "Thermostats",
+          "switch_entities": "On/off devices",
+          "season_enabled": "Limit to a season",
+          "season_start": "Season start",
+          "season_end": "Season end",
           "am_enabled": "Morning window",
           "am_start": "Morning reduction start",
           "am_end": "Morning reduction end",
@@ -60,19 +72,23 @@
         },
         "data_description": {
           "challenge_entity": "Usually sensor.defi_hilo from the Hilo integration.",
-          "climate_entities": "Thermostats to adjust. Each one's current setpoint is saved and restored after the challenge.",
+          "climate_entities": "Thermostats to adjust (optional if you pick on/off devices). Each one's current setpoint is saved and restored after the challenge.",
           "preheat_minutes": "Time before the reduction during which rooms are warmed up.",
           "recovery_minutes": "Setpoints are restored at the start of recovery. This is only how long the sensor shows 'recovery'.",
           "preheat_offset": "Added to each thermostat's own setpoint during pre-heat.",
           "reduction_offset": "Subtracted from each thermostat's own setpoint during reduction.",
-          "min_temperature": "Floor for any thermostat during reduction."
+          "min_temperature": "Floor for any thermostat during reduction.",
+          "switch_entities": "Hot water tank, plugs, etc. Those that are on get turned off at the start of the reduction and back on at the end. Those already off are left alone.",
+          "season_enabled": "Off = mini challenges all year.",
+          "season_start": "Only the month and day are used; it repeats every year.",
+          "season_end": "Can be in the next year (e.g. Dec 1 → Mar 31)."
         }
       }
     },
     "error": {
-      "no_climates": "Pick at least one thermostat.",
       "no_weekdays": "Pick at least one day.",
-      "no_window": "Enable the morning or the evening window."
+      "no_window": "Enable the morning or the evening window.",
+      "no_devices": "Pick at least one thermostat or one on/off device."
     }
   },
   "selector": {

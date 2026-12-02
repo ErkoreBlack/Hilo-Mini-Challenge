@@ -30,6 +30,8 @@ CONFIG = {
     "weekdays": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
     "preheat_minutes": 60, "recovery_minutes": 30,
     "preheat_offset": 1.0, "reduction_offset": 3.0, "min_temperature": 15.0,
+    "switch_entities": [],
+    "season_enabled": True, "season_start": "2026-12-01", "season_end": "2027-03-31",
 }
 
 
@@ -83,7 +85,7 @@ async def test_config_flow(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.FORM
     bad = {**CONFIG, "climate_entities": []}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], bad)
-    assert result["errors"] == {"climate_entities": "no_climates"}
+    assert result["errors"] == {"base": "no_devices"}
     result = await hass.config_entries.flow.async_configure(result["flow_id"], CONFIG)
     assert result["type"] is FlowResultType.CREATE_ENTRY
 
@@ -232,3 +234,75 @@ async def test_weekday_filter(hass, freezer) -> None:
     st = _status(hass)
     assert st.state == "scheduled"
     assert st.attributes["reduction_start"].startswith("2026-12-07T06:00")
+
+
+async def _setup_loads(hass, freezer, start, **extra):
+    await hass.config.async_set_time_zone(TZ)
+    freezer.move_to(start)
+    hass.states.async_set("sensor.defi_hilo", "off", {"next_events": []})
+    hass.states.async_set("switch.chauffe_eau", "on")
+    hass.states.async_set("switch.prise_deja_off", "off")
+    calls = []
+
+    async def turn(call: ServiceCall):
+        calls.append((call.service, call.data["entity_id"]))
+        hass.states.async_set(call.data["entity_id"], "on" if call.service == "turn_on" else "off")
+
+    hass.services.async_register("homeassistant", "turn_on", turn)
+    hass.services.async_register("homeassistant", "turn_off", turn)
+    entry = MockConfigEntry(domain=DOMAIN, title="Mini défis Hilo", data={
+        **CONFIG, "climate_entities": [],
+        "switch_entities": ["switch.chauffe_eau", "switch.prise_deja_off"], **extra})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry, calls
+
+
+async def test_hot_water_tank_off_during_reduction_only(hass, freezer) -> None:
+    _, calls = await _setup_loads(hass, freezer, local(5, 30))
+    assert _status(hass).state == "pre_heat"
+    assert hass.states.get("switch.chauffe_eau").state == "on"  # heats water during pre-heat
+    await _goto(hass, freezer, local(6, 0) + timedelta(seconds=30))
+    assert _status(hass).state == "reduction"
+    assert hass.states.get("switch.chauffe_eau").state == "off"
+    assert _status(hass).attributes["switched_off"] == ["switch.chauffe_eau"]
+    await _goto(hass, freezer, local(10, 0) + timedelta(seconds=30))
+    assert hass.states.get("switch.chauffe_eau").state == "on"
+    assert hass.states.get("switch.prise_deja_off").state == "off"  # was off -> untouched
+    assert ("turn_on", "switch.prise_deja_off") not in calls
+    assert _status(hass).attributes["completed_count"] == 1
+
+
+async def test_hot_water_tank_back_on_when_real_challenge(hass, freezer) -> None:
+    await _setup_loads(hass, freezer, local(6, 30))
+    assert hass.states.get("switch.chauffe_eau").state == "off"
+    hass.states.async_set("sensor.defi_hilo", "pre_heat", {"next_events": []})
+    await hass.async_block_till_done()
+    assert hass.states.get("switch.chauffe_eau").state == "on"
+
+
+async def test_out_of_season(hass, freezer) -> None:
+    # Season Dec 1 -> Mar 31; May 6 is outside
+    await _setup_loads(hass, freezer, datetime(2026, 5, 6, 6, 30, tzinfo=dt_util.get_time_zone(TZ)))
+    assert _status(hass).state == "off"
+    assert hass.states.get("switch.chauffe_eau").state == "on"
+
+
+async def test_season_disabled_runs_all_year(hass, freezer) -> None:
+    await _setup_loads(hass, freezer, datetime(2026, 5, 6, 6, 30, tzinfo=dt_util.get_time_zone(TZ)),
+                       season_enabled=False)
+    assert _status(hass).state == "reduction"
+
+
+def test_in_season_wraps_new_year() -> None:
+    from datetime import date
+    from custom_components.hilo_mini_challenge.schedule import in_season
+    cfg = {"season_enabled": True, "season_start": "2026-12-01", "season_end": "2027-03-31"}
+    assert in_season(date(2027, 1, 15), cfg)
+    assert in_season(date(2026, 12, 1), cfg)
+    assert in_season(date(2028, 3, 31), cfg)
+    assert not in_season(date(2027, 4, 1), cfg)
+    assert not in_season(date(2026, 11, 30), cfg)
+    summer = {"season_enabled": True, "season_start": "2026-06-01", "season_end": "2026-08-31"}
+    assert in_season(date(2030, 7, 1), summer) and not in_season(date(2030, 9, 1), summer)

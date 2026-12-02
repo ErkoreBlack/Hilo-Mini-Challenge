@@ -16,7 +16,14 @@ from homeassistant.components.climate import (
     HVACMode,
 )
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ATTR_ENTITY_ID, ATTR_TEMPERATURE, STATE_UNAVAILABLE
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    ATTR_TEMPERATURE,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
+    STATE_ON,
+    STATE_UNAVAILABLE,
+)
 from homeassistant.core import CALLBACK_TYPE, Event, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -35,6 +42,7 @@ from .const import (
     CONF_PREHEAT_OFFSET,
     CONF_RECOVERY_MINUTES,
     CONF_REDUCTION_OFFSET,
+    CONF_SWITCHES,
     DEFAULTS,
     DOMAIN,
     EVENT_PHASE_CHANGED,
@@ -86,6 +94,7 @@ class MiniChallengeManager:
         self.next_window: Window | None = None
         self.saved_setpoints: dict[str, float] = {}
         self.applied_setpoints: dict[str, float] = {}
+        self.switched_off: list[str] = []  # loads we turned off (to turn back on)
         self.skipped: dict[str, str] = {}  # window key -> reason
         self.last_skip: dict[str, Any] | None = None
         self.completed_count: int = 0
@@ -110,6 +119,7 @@ class MiniChallengeManager:
         self.phase = data.get("phase", PHASE_OFF)
         self.saved_setpoints = data.get("saved_setpoints", {})
         self.applied_setpoints = data.get("applied_setpoints", {})
+        self.switched_off = data.get("switched_off", [])
         self.skipped = data.get("skipped", {})
         self.last_skip = data.get("last_skip")
         self.completed_count = data.get("completed_count", 0)
@@ -266,7 +276,7 @@ class MiniChallengeManager:
             ranges = real_event_ranges(state.attributes.get("next_events"))
             if overlaps_real_event(window, ranges):
                 return REASON_REAL_SCHEDULED
-        if starting and not self._usable_climates():
+        if starting and not self._usable_climates() and not self.config[CONF_SWITCHES]:
             return REASON_NO_THERMOSTAT
         return None
 
@@ -312,8 +322,9 @@ class MiniChallengeManager:
         elif desired == PHASE_REDUCTION:
             self._save_setpoints()
             await self._async_set_all(-self.config[CONF_REDUCTION_OFFSET])
+            await self._async_switches_off()
         elif desired in (PHASE_RECOVERY, PHASE_OFF):
-            if self.saved_setpoints:
+            if self.saved_setpoints or self.switched_off or self.phase in ACTIVE_PHASES:
                 await self._async_restore()
                 self.completed_count += 1
                 self.last_completed = window.reduction_end.isoformat()
@@ -388,6 +399,28 @@ class MiniChallengeManager:
             await self._async_set(entity_id, value)
         self.saved_setpoints = {}
         self.applied_setpoints = {}
+        for entity_id in self.switched_off:
+            await self._async_call("homeassistant", SERVICE_TURN_ON, entity_id)
+        self.switched_off = []
+
+    async def _async_switches_off(self) -> None:
+        """Turn off the on/off loads that are currently on."""
+        for entity_id in self.config[CONF_SWITCHES]:
+            state = self.hass.states.get(entity_id)
+            if state is None or state.state != STATE_ON or entity_id in self.switched_off:
+                continue
+            if await self._async_call("homeassistant", SERVICE_TURN_OFF, entity_id):
+                self.switched_off.append(entity_id)
+
+    async def _async_call(self, domain: str, service: str, entity_id: str) -> bool:
+        try:
+            await self.hass.services.async_call(
+                domain, service, {ATTR_ENTITY_ID: entity_id}, blocking=True
+            )
+        except Exception as err:  # noqa: BLE001 - keep going with other loads
+            _LOGGER.warning("Could not %s %s: %s", service, entity_id, err)
+            return False
+        return True
 
     async def _async_set(self, entity_id: str, temperature: float) -> bool:
         try:
@@ -410,6 +443,7 @@ class MiniChallengeManager:
                 "phase": self.phase,
                 "saved_setpoints": self.saved_setpoints,
                 "applied_setpoints": self.applied_setpoints,
+                "switched_off": self.switched_off,
                 "skipped": self.skipped,
                 "last_skip": self.last_skip,
                 "completed_count": self.completed_count,
@@ -431,6 +465,7 @@ class MiniChallengeManager:
             "recovery_end": window.recovery_end.isoformat() if window else None,
             "saved_setpoints": dict(self.saved_setpoints),
             "applied_setpoints": dict(self.applied_setpoints),
+            "switched_off": list(self.switched_off),
             "last_skip": self.last_skip,
             "completed_count": self.completed_count,
             "last_completed": self.last_completed,

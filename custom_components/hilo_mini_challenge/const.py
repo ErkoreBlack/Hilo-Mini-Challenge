@@ -19,6 +19,10 @@ CONF_RECOVERY_MINUTES = "recovery_minutes"
 CONF_PREHEAT_OFFSET = "preheat_offset"
 CONF_REDUCTION_OFFSET = "reduction_offset"
 CONF_MIN_TEMPERATURE = "min_temperature"
+CONF_SWITCHES = "switch_entities"
+CONF_SEASON_ENABLED = "season_enabled"
+CONF_SEASON_START = "season_start"
+CONF_SEASON_END = "season_end"
 
 WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
 
@@ -38,7 +42,15 @@ DEFAULTS: dict = {
     CONF_PREHEAT_OFFSET: 1.0,
     CONF_REDUCTION_OFFSET: 3.0,
     CONF_MIN_TEMPERATURE: 15.0,
+    # On/off loads (hot water tank, etc.) turned off during the reduction
+    CONF_SWITCHES: [],
+    # Season: only month and day are used, it repeats every year
+    CONF_SEASON_ENABLED: True,
+    CONF_SEASON_START: "2026-12-01",
+    CONF_SEASON_END: "2027-03-31",
 }
+
+SWITCH_DOMAINS = ["switch", "input_boolean", "light", "fan"]
 
 # Phases of a mini challenge (mirrors sensor.defi_hilo vocabulary)
 PHASE_OFF = "off"
