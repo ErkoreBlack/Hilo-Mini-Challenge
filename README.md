@@ -3,6 +3,8 @@
 [![Validate](https://github.com/ErkoreBlack/Hilo-Mini-Challenge/actions/workflows/validate.yml/badge.svg)](https://github.com/ErkoreBlack/Hilo-Mini-Challenge/actions/workflows/validate.yml)
 [![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://hacs.xyz)
 
+🇫🇨 [Version française](README.fr.md)
+
 A companion integration for [dvd-dev/hilo](https://github.com/dvd-dev/hilo).
 It runs **mini Hilo challenges** during the usual peak windows (AM 6–10 h, PM 16–20 h), and
 only when **no real Hilo challenge** is running or scheduled at that time. It's a way to
@@ -67,7 +69,7 @@ Entity IDs depend on your HA language. In French they are:
 
 | Entity | Description |
 |---|---|
-| `sensor.mini_defis_hilo_etat` (EN: `_status`) | Current phase. Attributes: window times, `saved_setpoints`, `switched_off`, `last_skip` (reason), `completed_count` |
+| `sensor.mini_defis_hilo_etat` (EN: `_status`) | Current phase. Attributes: window times, `saved_setpoints`, `switched_off`, `pending_restore`, `last_skip` (reason), `completed_count` |
 | `sensor.mini_defis_hilo_prochain_debut` (EN: `_next_start`) | Timestamp of the next pre-heat |
 | `switch.mini_defis_hilo_mini_defis` (EN: `_mini_challenges`) | Turns automatic mini challenges on/off. Turning it off during a challenge restores setpoints |
 
